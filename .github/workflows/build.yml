@@ -1,0 +1,49 @@
+name: Build Zaytun APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          rm -rf project
+          mkdir project
+          unzip -q zaytun_android_project.zip -d project
+
+      - name: Find Android project
+        run: |
+          echo "Searching for Gradle project..."
+          find project -maxdepth 4 -name gradlew -type f -print
+
+      - name: Build APK
+        run: |
+          ROOT=$(find project -maxdepth 4 -name gradlew -type f -print -quit | xargs -r dirname)
+
+          if [ -z "$ROOT" ]; then
+            echo "ERROR: Android Gradle project not found."
+            echo "Files inside ZIP:"
+            find project -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+
+          echo "Android project found at: $ROOT"
+          cd "$ROOT"
+
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaytun-apk
+          path: project/**/build/outputs/apk/**/*.apk
