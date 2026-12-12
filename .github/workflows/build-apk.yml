@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ syrix-android ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +24,10 @@ jobs:
         with:
           name: SYRIX-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release (direct download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk SYRIX-debug.apk
+          gh release delete syrix-v79 --yes --cleanup-tag || true
+          gh release create syrix-v79 SYRIX-debug.apk --target "${{ github.sha }}" --title "SYRIX V79 (debug)" --notes "Debug APK - unsigned release key, not tested on device."
