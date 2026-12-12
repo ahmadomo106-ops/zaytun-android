@@ -1,0 +1,61 @@
+SYRIX V79 — تحويل إلى تطبيق Android (Capacitor)
+================================================
+
+الحالة (بصدق)
+-------------
+- مشروع Android كامل جاهز للبناء. لم يُبنَ APK داخل هذه الجلسة لأن بيئتها لا تحتوي Android SDK
+  ولا تسمح بالوصول إلى مستودعات Google/Maven. لذلك لا يوجد APK مُجرَّب حتى الآن.
+- الاختبارات لم تُشغَّل بناءً على طلب صاحب المشروع. لم يُتصل بـ Firebase الحي ولم يُنشر شيء.
+- لا يمكن الجزم بأن الدخول/الرسائل تعمل على الجهاز قبل تجربتها فعلياً.
+
+المعرّفات
+---------
+applicationId: com.syrix.app   |   الاسم: SYRIX   |   الإصدار: 79.0 (versionCode 79)
+نوع البناء: Debug (موقّع بمفتاح التصحيح التلقائي، وليس Release)
+الصلاحيات: INTERNET فقط. الاتجاه: عمودي. الأصل داخل التطبيق: https://localhost
+
+بناء الـ APK من الهاتف فقط (الأسهل)
+-----------------------------------
+1) أنشئ حساباً مجانياً على github.com، ثم مستودعاً جديداً (Private مناسب).
+2) ارفع محتوى هذا المجلد كاملاً (من موقع GitHub: Add file > Upload files).
+   مهم: يجب أن يظهر المجلد المخفي .github/workflows/build-apk.yml في المستودع.
+   إن لم يُرفع لأن اسمه يبدأ بنقطة، أنشئ الملف يدوياً: Add file > Create new file
+   واكتب المسار  .github/workflows/build-apk.yml  والصق محتواه.
+3) افتح تبويب Actions > "Build SYRIX APK" > Run workflow.
+4) بعد نحو 5-10 دقائق افتح التشغيل المكتمل ونزّل الملف SYRIX-debug-apk (Artifacts)،
+   فك الضغط لتحصل على app-debug.apk.
+
+التثبيت على Android
+-------------------
+افتح الملف app-debug.apk > اسمح بـ "التثبيت من مصادر غير معروفة" لمتصفحك/مدير الملفات > ثبّت.
+
+إعادة البناء لاحقاً على حاسوب
+-----------------------------
+المتطلبات: Node 20+ و Java 21 و Android SDK.
+  npm install
+  npx cap sync android
+  cd android && ./gradlew assembleDebug
+الناتج: android/app/build/outputs/apk/debug/app-debug.apk
+
+تحديث واجهة الويب لاحقاً
+------------------------
+عدّل الملفات داخل مجلد www ثم أعد البناء (نفس الخطوات). ارفع versionCode في android/app/build.gradle.
+
+التغييرات على الملفات الأصلية
+-----------------------------
+- لا تغيير على index.html و syrix-firebase.js و syrix-firebase-bridge.js و firestore.rules (نُسخت كما هي إلى www).
+- أُضيف: capacitor.config.json و package.json و android/ و .github/workflows و هذا الملف.
+- نُقلت ملفات الاختبارات والتقارير الأصلية إلى web-original-extras (لم تُشغَّل).
+
+إعدادات Firebase Console اليدوية (يراجعها مالك المشروع)
+-------------------------------------------------------
+- تفعيل Authentication > Email/Password.
+- تفعيل Cloud Firestore ونشر firestore.rules الحالية (لم أنشرها).
+- النطاق localhost مُعتمد افتراضياً في Authorized domains؛ تأكد من وجوده.
+- لم يُتحقق من أي منها هنا.
+
+ملاحظات سلوكية
+--------------
+- مكتبات Firebase تُحمَّل من الإنترنت (gstatic CDN) كما في الأصل؛ التطبيق يحتاج اتصالاً.
+- زر الرجوع في Android يتصرف حسب WebView (التطبيق الأصلي لا يستخدم history)، وغالباً يغلق التطبيق. لم يُختبر.
+- ملفات capacitor.*.gradle وcapacitor-cordova-android-plugins كُتبت يدوياً وتُعاد كتابتها تلقائياً بـ cap sync.
