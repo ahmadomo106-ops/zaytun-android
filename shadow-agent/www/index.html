@@ -3,406 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>العميل الظل</title>
-<meta name="claude:search" content="لعبة تسلل وتجسس عربية بمنظور علوي. تتحكم بعميل سري يتسلل داخل مبان، يتفادى مخاريط رؤية الحراس، يسرق وثائق ويهرب من البوابة. ثلاث مهمات بتصميم داكن، وتعمل بالعصا على الموبايل أو بالأسهم على الكمبيوتر. تشبه ألعاب stealth الكلاسيكية.">
-
+<title>العميل الظل 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;background:#080c14;color:#e8eef9;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
-#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
-#hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:14px;font-weight:600}
-#hud .bar{flex:1;height:8px;background:#1a2436;border-radius:4px;overflow:hidden}
-#hud .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54a,#ff3b3b);transition:width .08s}
-#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-canvas{border:1px solid #1e2a3d;border-radius:10px;background:#0b0f17}
-#toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000b;border:1px solid #2b3a55;padding:6px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+html,body{margin:0;height:100%;background:#0a0e15;color:#eef3fb;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#mm{position:absolute;left:10px;top:10px;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff44;background:#0008}
+#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;min-width:200px}
+#obj{font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}
+#hp{height:10px;width:220px;max-width:50vw;margin:6px auto 0;background:#0007;border:1px solid #ffffff55;border-radius:6px;overflow:hidden}
+#hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e5484d,#3ddc84)}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #ffffffbb;border-radius:50%}
+#cross:after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#ff5252;border-radius:50%}
+#hitm{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;opacity:0;transition:opacity .15s}
+#hitm:before,#hitm:after{content:"";position:absolute;left:50%;top:0;width:3px;height:100%;background:#fff;transform:rotate(45deg)}
+#hitm:after{transform:rotate(-45deg)}
+#hitm.on{opacity:1;transition:none}
+#hitm.head:before,#hitm.head:after{background:#ff3b3b}
+#vig{position:absolute;inset:0;background:radial-gradient(transparent 45%,#c00 130%);opacity:0;transition:opacity .35s}
+#vig.on{opacity:.8;transition:none}
+#ammo{position:absolute;right:16px;bottom:150px;font-size:22px;font-weight:700;text-shadow:0 1px 4px #000;direction:ltr}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:16px;font-size:14px;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
-#overlay{position:absolute;inset:0;background:#080c14ee;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+#joy{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff44;z-index:3}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#ffffff55;border:2px solid #fff9}
+#btns button{position:fixed;z-index:3;border-radius:50%;border:2px solid #ffffff77;background:#00000055;color:#fff;font-size:28px;padding:0}
+#btns button:active,#btns button.on{background:#e5484dcc}
+#bFire{right:calc(26px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));width:96px;height:96px}
+#bMelee{right:calc(140px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));width:62px;height:62px}
+#bReload{right:calc(34px + env(safe-area-inset-right));bottom:calc(144px + env(safe-area-inset-bottom));width:62px;height:62px}
+#overlay{position:fixed;inset:0;background:#070b12e6;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
 #overlay.hide{display:none}
-.card{width:100%;max-width:360px;text-align:center}
-.card h1{margin:0 0 6px;font-size:30px;letter-spacing:.5px}
+.card{width:100%;max-width:380px;text-align:center}
+.card h1{margin:0 0 6px;font-size:30px}
 .card h2{margin:0 0 8px;font-size:22px}
-.card p{margin:6px 0 14px;color:#a9b6cc;line-height:1.7;font-size:14px}
-.card .stars{font-size:34px;color:#ffd54a;margin:4px 0 10px}
-button{font:inherit;color:#e8eef9;background:#17263d;border:1px solid #2b3f60;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;cursor:pointer}
-button:active{background:#223555}
-button[disabled]{opacity:.4}
-.card button{display:block;width:100%;margin:8px 0}
+.card p{margin:6px 0 12px;color:#aebbd0;line-height:1.7;font-size:14px}
+.card .stars{font-size:32px;color:#ffd54a}
+.card button{display:block;width:100%;margin:8px 0;font:inherit;font-size:16px;font-weight:600;color:#eef3fb;background:#17263d;border:1px solid #2b3f60;border-radius:12px;padding:12px}
 .card button.pri{background:#0e7c94;border-color:#19b4d3}
-#controls{display:flex;justify-content:space-between;align-items:center;padding:8px 18px calc(14px + env(safe-area-inset-bottom));direction:ltr}
-#joy{position:relative;width:128px;height:128px;border-radius:50%;background:#101a2b;border:2px solid #22324d}
-#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#2a4f7a;border:2px solid #4d86c4}
-.btns{display:flex;gap:14px;align-items:center}
-.btns button{width:84px;height:84px;border-radius:50%;padding:0;font-size:14px;line-height:1.3}
-#bSneak.on{background:#0e7c94;border-color:#19b4d3}
-#bAct{background:#5a1f2a;border-color:#a8374a}
+.card button[disabled]{opacity:.4}
 </style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="app">
-  <div id="hud">
-    <span id="hMission">—</span>
-    <span id="hDocs">📄 0/0</span>
-    <span id="hTime">0:00</span>
-    <div class="bar" title="مستوى الكشف"><i id="hAlert"></i></div>
-  </div>
-  <div id="stage">
-    <canvas id="cv" width="448" height="640"></canvas>
-    <div id="toast"></div>
-    <div id="overlay"></div>
-  </div>
-  <div id="controls">
-    <div id="joy"><div id="knob"></div></div>
-    <div class="btns">
-      <button id="bSneak">🥷<br>تسلّل</button>
-      <button id="bAct">🗡️<br>إسكات</button>
-    </div>
-  </div>
+<canvas id="c"></canvas>
+<div id="hud">
+  <canvas id="mm" width="220" height="220"></canvas>
+  <div id="top"><div id="obj"></div><div id="hp"><i></i></div></div>
+  <div id="cross"></div><div id="hitm"></div><div id="vig"></div>
+  <div id="ammo"></div>
+  <div id="toast"></div>
 </div>
-<script>
-const T=32;
-//LEVELS_START
-const LEVELS=[
-{name:"السفارة",par:70,
- brief:"تسلّل إلى مبنى السفارة، اسرق الوثائق السرية الثلاث، ثم اخرج من البوابة الخضراء قبل أن يكشفك أحد.",
- map:[
-"##############",
-"#P...#.......#",
-"#....#...D...#",
-"#....#.......#",
-"#....#...#####",
-"###.##...#...#",
-"#............#",
-"#............#",
-"#.....#####.##",
-"#.....#...#..#",
-"#.....#.D.#..#",
-"###.###...####",
-"#............#",
-"#............#",
-"#..###.###.###",
-"#..#.....#...#",
-"#..#..D..#...#",
-"#..#.....#..E#",
-"#..###.###...#",
-"##############"],
- guards:[[[2,6],[12,6]],[[7,3],[12,3]],[[2,12],[12,12]],[[4,17],[8,17]]]},
-{name:"البنك",par:100,
- brief:"البنك مليء بالكاميرات والحراس. الوثائق الأربع موزّعة في الغرف. اخرج من الجهة الشرقية السفلية.",
- map:[
-"##############",
-"#P.....#.....#",
-"#......#..D..#",
-"#......#.....#",
-"###.####.#####",
-"#............#",
-"#.##.####.##.#",
-"#.#D.#..#.#..#",
-"#.#..#..#.#D.#",
-"#.####..####.#",
-"#............#",
-"##.#######.###",
-"#..#.....#...#",
-"#..#..D..#...#",
-"#..#.....#...#",
-"#..###.###...#",
-"#............#",
-"#.......#...E#",
-"#.......#....#",
-"##############"],
- guards:[[[1,5],[12,5]],[[1,10],[12,10]],[[4,13],[8,13]],[[1,16],[11,16]],[[8,3],[12,3]]]},
-{name:"القاعدة السرية",par:140,
- brief:"أخطر مهمة: قاعدة العدو. خمس وثائق، وحراس في كل مكان. استخدم الإسكات من الخلف بحذر.",
- map:[
-"##############",
-"#P...#.......#",
-"#....#...D...#",
-"#....#.......#",
-"#....#...#####",
-"###.##...#...#",
-"#............#",
-"#..###.###.#.#",
-"#..#D#.#.#.#.#",
-"#..#.#.#.#.#.#",
-"#..#.#...#.#D#",
-"#..#.#.###.#.#",
-"#............#",
-"#.##.#.##.##.#",
-"#.#.#.D..#.#.#",
-"#.#.#....#.#.#",
-"#.#D#.####.#.#",
-"#.#.#......#E#",
-"#...########.#",
-"##############"],
- guards:[[[1,6],[12,6]],[[1,12],[12,12]],[[7,3],[12,3]],[[6,7],[6,11]],[[5,15],[8,15]],[[5,17],[10,17]]]}
-];
-//LEVELS_END
-
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const $=id=>document.getElementById(id);
-let L,grid,cols,rows,player,guards,docs,exitPos,state='menu',t=0,got=0,takedowns=0,lvl=0,toastTimer=0,stars=0;
-let maxLvl=0;
-try{maxLvl=+localStorage.getItem('shadow_max')||0}catch(e){}
-const keys={},joy={x:0,y:0};let sneakBtn=false;
-
-function load(i){
-  lvl=i;L=LEVELS[i];rows=L.map.length;cols=L.map[0].length;
-  cv.width=cols*T;cv.height=rows*T;
-  grid=[];docs=[];
-  for(let y=0;y<rows;y++){
-    grid.push([]);
-    for(let x=0;x<cols;x++){
-      const c=L.map[y][x];
-      grid[y].push(c==='#'?1:0);
-      const cx=x*T+T/2,cy=y*T+T/2;
-      if(c==='P')player={x:cx,y:cy,a:0,sn:false};
-      if(c==='D')docs.push({x:cx,y:cy,got:false});
-      if(c==='E')exitPos={x:cx,y:cy};
-    }
-  }
-  guards=L.guards.map(w=>{
-    const wp=w.map(p=>({x:p[0]*T+T/2,y:p[1]*T+T/2}));
-    return {wp,i:1,x:wp[0].x,y:wp[0].y,a:Math.atan2(wp[1].y-wp[0].y,wp[1].x-wp[0].x),alert:0,stun:0,wait:0};
-  });
-  got=0;t=0;takedowns=0;
-  $('hMission').textContent=(i+1)+'. '+L.name;
-  fit();
-}
-function fit(){
-  const st=$('stage'),w=st.clientWidth-4,h=st.clientHeight-4;
-  const s=Math.min(w/cv.width,h/cv.height);
-  cv.style.width=Math.floor(cv.width*s)+'px';
-  cv.style.height=Math.floor(cv.height*s)+'px';
-}
-window.addEventListener('resize',fit);
-
-function solid(px,py){
-  const x=Math.floor(px/T),y=Math.floor(py/T);
-  return x<0||y<0||x>=cols||y>=rows||grid[y][x]===1;
-}
-function hit(x,y,r){return solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r)}
-function move(e,dx,dy,r){
-  if(!hit(e.x+dx,e.y,r))e.x+=dx;
-  if(!hit(e.x,e.y+dy,r))e.y+=dy;
-}
-function los(ax,ay,bx,by){
-  const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/6);
-  for(let i=1;i<n;i++){if(solid(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false}
-  return true;
-}
-function ad(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
-
-function toast(msg){
-  const el=$('toast');el.textContent=msg;el.classList.add('on');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),1800);
-}
-
-function update(dt){
-  t+=dt;
-  let ix=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+joy.x;
-  let iy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+joy.y;
-  const m=Math.hypot(ix,iy);
-  if(m>1){ix/=m;iy/=m}
-  const sn=sneakBtn||!!keys.shift;
-  const sp=sn?50:100;
-  move(player,ix*sp*dt,iy*sp*dt,9);
-  if(m>0.1)player.a=Math.atan2(iy,ix);
-  player.sn=sn;
-
-  // docs
-  for(const d of docs){
-    if(!d.got&&Math.hypot(d.x-player.x,d.y-player.y)<T*0.7){
-      d.got=true;got++;
-      toast(got===docs.length?'✅ جمعت كل الوثائق! اهرب للبوابة':'📄 وثيقة سرية ('+got+'/'+docs.length+')');
-    }
-  }
-
-  // guards
-  for(const g of guards){
-    if(g.stun>0){g.stun-=dt;g.alert=0;continue}
-    const dx=player.x-g.x,dy=player.y-g.y,d=Math.hypot(dx,dy);
-    const range=(player.sn?3.0:4.6)*T;
-    const toP=Math.atan2(dy,dx);
-    const seen=d<range&&(Math.abs(ad(toP,g.a))<0.66||d<T*1.1)&&los(g.x,g.y,player.x,player.y);
-    if(seen)g.alert=Math.min(1,g.alert+dt*(0.9+1.6*(1-d/range)));
-    else g.alert=Math.max(0,g.alert-dt*0.5);
-    if(seen&&g.alert>0.3)g.a+=ad(toP,g.a)*Math.min(1,dt*4);
-
-    if(g.alert>0.25&&seen){ /* يقف ويحدّق */ }
-    else if(g.wait>0){
-      g.wait-=dt;
-      const tg=g.wp[g.i],ta=Math.atan2(tg.y-g.y,tg.x-g.x);
-      g.a+=ad(ta,g.a)*Math.min(1,dt*5);
-    }else{
-      const tg=g.wp[g.i],ddx=tg.x-g.x,ddy=tg.y-g.y,dd=Math.hypot(ddx,ddy);
-      if(dd<3){g.i=(g.i+1)%g.wp.length;g.wait=0.8}
-      else{
-        const ta=Math.atan2(ddy,ddx);
-        g.a+=ad(ta,g.a)*Math.min(1,dt*6);
-        g.x+=ddx/dd*45*dt;g.y+=ddy/dd*45*dt;
-      }
-    }
-    if(g.alert>=1){lose();return}
-  }
-
-  // exit
-  if(got===docs.length&&Math.hypot(exitPos.x-player.x,exitPos.y-player.y)<T*0.8){win();return}
-}
-
-function act(){
-  if(state!=='play')return;
-  for(const g of guards){
-    if(g.stun>0)continue;
-    if(Math.hypot(g.x-player.x,g.y-player.y)<T*1.5){
-      const front=Math.abs(ad(Math.atan2(player.y-g.y,player.x-g.x),g.a))<1.3;
-      if(front){g.alert=1}
-      else{g.stun=8;takedowns++;toast('🤫 تم إسكات الحارس لثوانٍ')}
-      return;
-    }
-  }
-  toast('لا يوجد حارس قريب');
-}
-
-function lose(){
-  state='over';
-  showOverlay(`<div class="card"><h2>🚨 انكشفت!</h2><p>الحارس شافك وانتهت المهمة. جرّب مرة ثانية، وراقب مخاريط الرؤية الحمراء.</p>
-  <button class="pri" onclick="start(${lvl})">إعادة المحاولة</button>
-  <button onclick="menu()">القائمة</button></div>`);
-}
-function win(){
-  state='win';
-  stars=1+(t<L.par?1:0)+(takedowns===0?1:0);
-  if(lvl+1<LEVELS.length&&lvl+1>maxLvl){maxLvl=lvl+1;try{localStorage.setItem('shadow_max',maxLvl)}catch(e){}}
-  const s='★'.repeat(stars)+'☆'.repeat(3-stars);
-  const next=lvl+1<LEVELS.length;
-  showOverlay(`<div class="card"><h2>✅ نجحت المهمة</h2><div class="stars">${s}</div>
-  <p>الوقت: ${fmt(t)} (الهدف ${fmt(L.par)})<br>${takedowns===0?'بدون إسكات أحد 👌':'حرّاس مُسكَتون: '+takedowns}</p>
-  ${next?`<button class="pri" onclick="start(${lvl+1})">المهمة التالية</button>`:'<p>🎉 أنهيت كل المهمات!</p>'}
-  <button onclick="start(${lvl})">إعادة المهمة</button>
-  <button onclick="menu()">القائمة</button></div>`);
-}
-function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-
-function showOverlay(html){const o=$('overlay');o.innerHTML=html;o.classList.remove('hide')}
-function hideOverlay(){$('overlay').classList.add('hide')}
-function menu(){
-  state='menu';load(0);
-  const btns=LEVELS.map((l,i)=>`<button class="lv" ${i>maxLvl?'disabled':''} onclick="brief(${i})">${i+1}. ${l.name} ${i>maxLvl?'🔒':''}</button>`).join('');
-  showOverlay(`<div class="card"><h1>🕵️ العميل الظل</h1>
-  <p>تسلّل بين الحرّاس، اسرق الوثائق، واهرب دون أن يراك أحد.<br>
-  <b>العصا</b> للحركة · <b>تسلّل</b> (اضغط مطوّلاً) يقلّل مدى كشفك · <b>إسكات</b> من خلف الحارس فقط.</p>${btns}</div>`);
-}
-function brief(i){
-  load(i);state='menu';
-  showOverlay(`<div class="card"><h2>المهمة ${i+1}: ${L.name}</h2><p>${L.brief}</p>
-  <p>📄 الوثائق: ${docs.length} · ⏱️ الوقت المستهدف: ${fmt(L.par)}</p>
-  <button class="pri" onclick="start(${i})">ابدأ المهمة</button>
-  <button onclick="menu()">رجوع</button></div>`);
-}
-function start(i){load(i);state='play';hideOverlay()}
-
-// ---------- drawing ----------
-function cone(g){
-  const range=4.6*T,half=0.66,n=26;
-  ctx.beginPath();ctx.moveTo(g.x,g.y);
-  for(let i=0;i<=n;i++){
-    const a=g.a-half+2*half*i/n;let r=0;
-    while(r<range&&!solid(g.x+Math.cos(a)*r,g.y+Math.sin(a)*r))r+=4;
-    ctx.lineTo(g.x+Math.cos(a)*r,g.y+Math.sin(a)*r);
-  }
-  ctx.closePath();
-  const gr=ctx.createRadialGradient(g.x,g.y,4,g.x,g.y,range);
-  const al=0.28+g.alert*0.35;
-  gr.addColorStop(0,`rgba(255,70,70,${al})`);gr.addColorStop(1,'rgba(255,70,70,0)');
-  ctx.fillStyle=gr;ctx.fill();
-}
-function draw(){
-  ctx.clearRect(0,0,cv.width,cv.height);
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    if(grid[y][x]){
-      ctx.fillStyle='#26334a';ctx.fillRect(x*T,y*T,T,T);
-      ctx.fillStyle='#34445f';ctx.fillRect(x*T,y*T,T,5);
-    }else{
-      ctx.fillStyle=(x+y)%2?'#121a28':'#0f1622';ctx.fillRect(x*T,y*T,T,T);
-    }
-  }
-  const ready=got===docs.length;
-  if(exitPos){
-    const pulse=3+Math.sin(performance.now()/250)*2;
-    ctx.strokeStyle=ready?'#3dff8a':'#7a2b36';ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(exitPos.x,exitPos.y,12+(ready?pulse:0),0,7);ctx.stroke();
-    ctx.fillStyle=ready?'#3dff8a33':'#7a2b3633';ctx.fill();
-  }
-  for(const d of docs){
-    if(d.got)continue;
-    const p=Math.sin(performance.now()/300)*2;
-    ctx.shadowColor='#ffd54a';ctx.shadowBlur=10+p;
-    ctx.fillStyle='#ffd54a';ctx.fillRect(d.x-7,d.y-9,14,18);
-    ctx.shadowBlur=0;
-    ctx.fillStyle='#8a6b00';ctx.fillRect(d.x-4,d.y-5,8,2);ctx.fillRect(d.x-4,d.y-1,8,2);ctx.fillRect(d.x-4,d.y+3,5,2);
-  }
-  for(const g of guards)if(g.stun<=0)cone(g);
-  for(const g of guards){
-    ctx.fillStyle=g.stun>0?'#6b7280':'#e5484d';
-    ctx.beginPath();ctx.arc(g.x,g.y,10,0,7);ctx.fill();
-    ctx.strokeStyle='#fff8';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+Math.cos(g.a)*14,g.y+Math.sin(g.a)*14);ctx.stroke();
-    ctx.font='bold 16px system-ui';ctx.textAlign='center';
-    if(g.stun>0){ctx.fillText('💤',g.x,g.y-14)}
-    else if(g.alert>0.3){ctx.fillStyle='#ffd54a';ctx.fillText('!',g.x,g.y-14)}
-  }
-  if(player){
-    ctx.globalAlpha=player.sn?0.6:1;
-    ctx.fillStyle='#4de1ff';ctx.beginPath();ctx.arc(player.x,player.y,9,0,7);ctx.fill();
-    ctx.fillStyle='#0b3b4a';
-    ctx.beginPath();ctx.arc(player.x+Math.cos(player.a)*5,player.y+Math.sin(player.a)*5,3.5,0,7);ctx.fill();
-    ctx.globalAlpha=1;
-  }
-}
-function hud(){
-  $('hDocs').textContent='📄 '+got+'/'+(docs?docs.length:0);
-  $('hTime').textContent=fmt(t);
-  let a=0;if(guards)for(const g of guards)a=Math.max(a,g.alert);
-  $('hAlert').style.width=(a*100)+'%';
-}
-let last=0;
-function loop(ts){
-  const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;
-  if(state==='play')update(dt);
-  draw();hud();
-  requestAnimationFrame(loop);
-}
-
-// ---------- input ----------
-addEventListener('keydown',e=>{
-  const k=e.key.length===1?e.key.toLowerCase():e.key.toLowerCase();
-  keys[k]=true;
-  if(k===' '||k==='e'){act();e.preventDefault()}
-  if(k.startsWith('arrow'))e.preventDefault();
-});
-addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key.toLowerCase()]=false});
-
-const jz=$('joy'),kn=$('knob');let jid=null;
-function jm(e){
-  const r=jz.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=e.clientX-cx,dy=e.clientY-cy;const R=r.width/2-8,d=Math.hypot(dx,dy);
-  if(d>R){dx*=R/d;dy*=R/d}
-  joy.x=dx/R;joy.y=dy/R;
-  kn.style.transform=`translate(${dx}px,${dy}px)`;
-}
-jz.addEventListener('pointerdown',e=>{jid=e.pointerId;jz.setPointerCapture(jid);jm(e)});
-jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
-const jend=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.y=0;kn.style.transform=''}};
-jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
-
-const bS=$('bSneak');
-bS.addEventListener('pointerdown',e=>{sneakBtn=true;bS.classList.add('on')});
-const sOff=()=>{sneakBtn=false;bS.classList.remove('on')};
-bS.addEventListener('pointerup',sOff);bS.addEventListener('pointercancel',sOff);bS.addEventListener('pointerleave',sOff);
-$('bAct').addEventListener('pointerdown',act);
-
-menu();
-requestAnimationFrame(loop);
-</script>
+<div id="joy"><div id="knob"></div></div>
+<div id="btns">
+  <button id="bFire">🔫</button>
+  <button id="bMelee">🥊</button>
+  <button id="bReload">🔄</button>
+</div>
+<div id="overlay"></div>
+<script type="module" src="game.js"></script>
 </body>
 </html>

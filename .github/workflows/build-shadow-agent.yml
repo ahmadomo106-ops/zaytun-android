@@ -20,22 +20,37 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Install and add Android platform
+      - name: Install dependencies and bundle three.js
         run: |
           npm install
+          mkdir -p www/lib
+          cp node_modules/three/build/three.module.min.js www/lib/
+          ls -la www/lib
+      - name: Smoke test in headless Chrome
+        continue-on-error: true
+        run: node test/smoke.mjs
+      - name: Publish screenshots to ci-shots branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b ci-shots
+          git config user.email ci@example.com
+          git config user.name ci
+          git add .
+          git commit -qm "screenshots"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots
+      - name: Add Android platform
+        run: |
           npx cap add android
-          sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: Build debug APK
         working-directory: shadow-agent/android
         run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shadow-agent-apk
-          path: shadow-agent/android/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: shadow-agent-v${{ github.run_number }}
-          name: Shadow Agent APK (build ${{ github.run_number }})
+          name: Shadow Agent 3D (build ${{ github.run_number }})
           files: shadow-agent/android/app/build/outputs/apk/debug/app-debug.apk
