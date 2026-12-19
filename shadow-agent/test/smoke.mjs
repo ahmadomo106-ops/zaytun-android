@@ -22,24 +22,30 @@ const b = await puppeteer.launch({
 });
 const pg = await b.newPage();
 await pg.setViewport({ width: 960, height: 540 });
-pg.on('pageerror', e => errs.push('pageerror: ' + e.message));
+pg.on('pageerror', e => errs.push('pageerror: ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
 pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
 pg.on('requestfailed', r => errs.push('reqfail: ' + r.url()));
+pg.on('response', r => { if (r.status() >= 400) errs.push('http' + r.status() + ': ' + r.url()); });
 await pg.goto('http://localhost:8123/', { waitUntil: 'load' });
-await sleep(4000);
-await pg.screenshot({ path: 'shots/1-menu.png' });
-const ok = await pg.evaluate(() => typeof window.__start === 'function');
-const info = { loaded: ok };
-if (ok) {
-  await pg.evaluate(() => window.__start(0));
-  await sleep(6000);
-  await pg.screenshot({ path: 'shots/2-play.png' });
-  await pg.evaluate(() => { window.__test = { mx: 0, mz: -1, fire: true }; });
-  await sleep(8000);
-  await pg.screenshot({ path: 'shots/3-action.png' });
-  Object.assign(info, await pg.evaluate(() => ({ fps: Math.round(window.__game.fps), state: window.__game.state, kills: window.__game.kills, hp: window.__game.hp, enemies: window.__game.enemies, spawned: window.__game.spawned, pos: window.__game.pos, colliders: window.__game.colliders(), calls: window.__game.calls(), tris: window.__game.tris() })));
+await sleep(6000);
+await pg.screenshot({ path: 'shots/0-menu.png' });
+const report = [];
+if (await pg.evaluate(() => typeof window.__start === 'function')) {
+  for (let i = 0; i < 3; i++) {
+    await pg.evaluate(n => { window.__test = {}; window.__start(n); }, i);
+    await sleep(7000);
+    await pg.screenshot({ path: `shots/L${i + 1}-a.png` });
+    await pg.evaluate(() => { window.__test = { mx: 0, mz: -1, fire: true, yaw: 3.14 }; });
+    await sleep(6000);
+    await pg.screenshot({ path: `shots/L${i + 1}-b.png` });
+    if (i === 1) { await pg.evaluate(() => window.__game.explodeAll()); await sleep(600); await pg.screenshot({ path: 'shots/L2-boom.png' }); }
+    await pg.evaluate(() => { window.__test = { fire: true, yaw: 3.14 }; window.__game.switchWeapon(2); });
+    await sleep(2500);
+    await pg.screenshot({ path: `shots/L${i + 1}-c.png` });
+    report.push(await pg.evaluate(() => ({ fps: Math.round(window.__game.fps), state: window.__game.state, kills: window.__game.kills, hp: Math.round(window.__game.hp), enemies: window.__game.enemies, spawned: window.__game.spawned, colliders: window.__game.colliders(), calls: window.__game.calls(), tris: window.__game.tris() })));
+  }
 }
-console.log('::notice title=smoke::' + JSON.stringify(info));
-for (const e of [...new Set(errs)].slice(0, 10)) console.log('::error title=smoke-error::' + e.slice(0, 400));
+console.log('::notice title=smoke::' + JSON.stringify(report));
+for (const e of [...new Set(errs)].slice(0, 10)) console.log('::error title=smoke-error::' + e.slice(0, 500));
 await b.close(); srv.close();
 process.exit(errs.length ? 1 : 0);

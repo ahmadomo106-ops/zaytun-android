@@ -24,7 +24,9 @@ html,body{margin:0;height:100%;background:#0a0e15;color:#eef3fb;font-family:syst
 #hitm.head:before,#hitm.head:after{background:#ff3b3b}
 #vig{position:absolute;inset:0;background:radial-gradient(transparent 45%,#c00 130%);opacity:0;transition:opacity .35s}
 #vig.on{opacity:.8;transition:none}
-#ammo{position:absolute;right:16px;top:16px;font-size:22px;font-weight:700;text-shadow:0 1px 4px #000;direction:ltr}
+#wpn{position:absolute;right:16px;top:14px;text-align:right;text-shadow:0 1px 4px #000}
+#wname{font-size:13px;opacity:.85}
+#ammo{font-size:24px;font-weight:700;direction:ltr}
 #toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:16px;font-size:14px;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
 #joy{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff44;z-index:3}
@@ -33,6 +35,7 @@ html,body{margin:0;height:100%;background:#0a0e15;color:#eef3fb;font-family:syst
 #btns button:active,#btns button.on{background:#e5484dcc}
 #bFire{right:calc(26px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));width:96px;height:96px}
 #bMelee{right:calc(140px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));width:62px;height:62px}
+#bSwitch{right:calc(34px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:24px}
 #bReload{right:calc(34px + env(safe-area-inset-right));bottom:calc(144px + env(safe-area-inset-bottom));width:62px;height:62px}
 #overlay{position:fixed;inset:0;background:#070b12e6;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
 #overlay.hide{display:none}
@@ -45,7 +48,7 @@ html,body{margin:0;height:100%;background:#0a0e15;color:#eef3fb;font-family:syst
 .card button.pri{background:#0e7c94;border-color:#19b4d3}
 .card button[disabled]{opacity:.4}
 </style>
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -53,7 +56,7 @@ html,body{margin:0;height:100%;background:#0a0e15;color:#eef3fb;font-family:syst
   <canvas id="mm" width="220" height="220"></canvas>
   <div id="top"><div id="obj"></div><div id="hp"><i></i></div></div>
   <div id="cross"></div><div id="hitm"></div><div id="vig"></div>
-  <div id="ammo"></div>
+  <div id="wpn"><div id="wname"></div><div id="ammo"></div></div>
   <div id="toast"></div>
 </div>
 <div id="joy"><div id="knob"></div></div>
@@ -61,6 +64,7 @@ html,body{margin:0;height:100%;background:#0a0e15;color:#eef3fb;font-family:syst
   <button id="bFire">🔫</button>
   <button id="bMelee">🥊</button>
   <button id="bReload">🔄</button>
+  <button id="bSwitch">🔁</button>
 </div>
 <div id="overlay"></div>
 <script type="module" src="game.js"></script>
