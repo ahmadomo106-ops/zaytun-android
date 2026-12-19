@@ -7,6 +7,14 @@ function tex(c, rx = 1, ry = 1, srgb = true) {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+// ترقية الخامة بصورة حقيقية (Poly Haven CC0) إذا وُجدت، وإلا تبقى الخامة المرسومة بالكود
+function upg(t, role) {
+  const im = new Image();
+  im.onload = () => { t.image = im; t.needsUpdate = true; };
+  im.onerror = () => {};
+  im.src = './assets/tex/' + role + '.jpg';
+  return t;
+}
 function speckle(g, w, h, n, alpha, size = 2) {
   for (let i = 0; i < n; i++) {
     const v = Math.random() < 0.5 ? 0 : 255;
@@ -34,7 +42,7 @@ export function asphaltTex(rep) {
     gr.addColorStop(0, 'rgba(10,10,12,0.35)'); gr.addColorStop(1, 'rgba(10,10,12,0)');
     g.save(); g.translate(Math.random() * 512, Math.random() * 512); g.fillStyle = gr; g.fillRect(-70, -70, 140, 140); g.restore();
   }
-  const t = tex(c, rep, rep); return t;
+  const t = tex(c, rep, rep); return upg(t, 'road');
 }
 export function paverTex(rep, base = '#9c9fa5') {
   const [c, g] = cv(256, 256);
@@ -44,7 +52,7 @@ export function paverTex(rep, base = '#9c9fa5') {
     g.fillStyle = `rgb(${v},${v + 2},${v + 6})`; g.fillRect(x * 32 + 1.5, y * 32 + 1.5, 29, 29);
   }
   speckle(g, 256, 256, 4000, 0.22, 2);
-  return tex(c, rep, rep);
+  return upg(tex(c, rep, rep), 'paver');
 }
 export function concreteTex(rep, base = '#8d9097') {
   const [c, g] = cv(512, 512);
@@ -57,7 +65,7 @@ export function concreteTex(rep, base = '#8d9097') {
   }
   g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2;
   for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); }
-  return tex(c, rep, rep);
+  return upg(tex(c, rep, rep), 'concrete');
 }
 export function dirtTex(rep) {
   const [c, g] = cv(512, 512);
@@ -68,7 +76,7 @@ export function dirtTex(rep) {
     gr.addColorStop(0, `rgba(${60 + Math.random() * 40},${50 + Math.random() * 30},30,0.25)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.save(); g.translate(Math.random() * 512, Math.random() * 512); g.fillStyle = gr; g.fillRect(-130, -130, 260, 260); g.restore();
   }
-  return tex(c, rep, rep);
+  return upg(tex(c, rep, rep), 'dirt');
 }
 export function grassTex(rep) {
   const [c, g] = cv(256, 256);
@@ -77,7 +85,7 @@ export function grassTex(rep) {
     g.fillStyle = `hsla(${85 + Math.random() * 35},${40 + Math.random() * 25}%,${24 + Math.random() * 22}%,0.6)`;
     g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 3 + Math.random() * 3);
   }
-  return tex(c, rep, rep);
+  return upg(tex(c, rep, rep), 'grass');
 }
 
 // واجهة مبنى: 2 عمود × 2 طابق من النوافذ

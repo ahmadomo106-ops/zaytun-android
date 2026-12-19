@@ -1,4 +1,11 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+// الجندي الحقيقي (glb متحرك). إذا فشل التحميل نرجع للشخصية المبنية بالكود.
+let SOLDIER = null;
+try { SOLDIER = await new GLTFLoader().loadAsync('./assets/soldier.glb'); } catch (e) { console.warn('soldier.glb failed', e); }
+
 import { clamp } from './core.js';
 import { radialTex } from './textures.js';
 
@@ -110,6 +117,65 @@ const POLE_R = new THREE.Vector3(-0.6, -1, -0.5), POLE_L = new THREE.Vector3(0.6
 const tgtR = new THREE.Vector3(), tgtL = new THREE.Vector3(), tmpP = new THREE.Vector3();
 
 export function makeHuman(o) {
+  if (SOLDIER) return makeGLBHuman(o);
+  return makeProcHuman(o);
+}
+
+const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3(), _D = new THREE.Vector3(), _E = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion();
+function aimBone(bone, from, to) {
+  _q.setFromUnitVectors(from, to);
+  bone.parent.getWorldQuaternion(_pq); bone.getWorldQuaternion(_wq);
+  _wq.premultiply(_q);
+  bone.quaternion.copy(_pq.invert().multiply(_wq));
+  bone.updateMatrixWorld(true);
+}
+// حلّ IK لذراع بعظمتين (يشتغل بغض النظر عن محاور العظام)
+function ikArm(arm, target, poleDir) {
+  const { up, fore, hand } = arm;
+  up.getWorldPosition(_A); fore.getWorldPosition(_B); hand.getWorldPosition(_C);
+  const l1 = _A.distanceTo(_B), l2 = _B.distanceTo(_C);
+  const dir = _D.copy(target).sub(_A); const dist = Math.min(Math.max(dir.length(), 0.08), l1 + l2 - 0.002); dir.normalize();
+  const a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  const pole = _E.copy(poleDir).addScaledVector(dir, -poleDir.dot(dir)).normalize();
+  const elbow = new THREE.Vector3().copy(_A).addScaledVector(dir, a).addScaledVector(pole, hh);
+  aimBone(up, _B.clone().sub(_A).normalize(), elbow.clone().sub(_A).normalize());
+  fore.getWorldPosition(_B); hand.getWorldPosition(_C);
+  aimBone(fore, _C.clone().sub(_B).normalize(), target.clone().sub(_B).normalize());
+}
+function findBone(root, re) { let r = null; root.traverse(o => { if (!r && o.isBone && re.test(o.name)) r = o; }); return r; }
+
+function makeGLBHuman(o) {
+  const g = new THREE.Group();
+  const model = SkeletonUtils.clone(SOLDIER.scene);
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const sc = 1.82 / Math.max(0.5, box.max.y - box.min.y);
+  model.scale.multiplyScalar(sc); model.position.y = -box.min.y * sc;
+  g.add(model);
+  const tint = new THREE.Color(o.tint != null ? o.tint : (o.shirt != null ? o.shirt : 0xffffff));
+  const mats = [];
+  model.traverse(m => {
+    if (m.isMesh) {
+      m.castShadow = true; m.frustumCulled = false;
+      m.material = m.material.clone(); m.material.color.copy(new THREE.Color(0xffffff).lerp(tint, o.tintAmt == null ? 0.55 : o.tintAmt));
+      m.material.roughness = 0.8; m.material.metalness = 0;
+      mats.push(m.material);
+    }
+  });
+  const mixer = new THREE.AnimationMixer(model);
+  const act = {};
+  for (const c of SOLDIER.animations) { if (/idle|walk|run/i.test(c.name)) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); act[c.name.toLowerCase()] = a; } }
+  if (act.idle) act.idle.setEffectiveWeight(1);
+  mixer.update(0);
+  const mk = (side) => ({ up: findBone(model, new RegExp(side + 'Arm$')), fore: findBone(model, new RegExp(side + 'ForeArm$')), hand: findBone(model, new RegExp(side + 'Hand$')) });
+  const armR = mk('Right'), armL = mk('Left');
+  const wg = new THREE.Group(); g.add(wg);
+  g.scale.setScalar(o.scale || 1);
+  return { g, mats, glb: { mixer, act }, armR, armL, wg, weapon: null, phase: Math.random() * 6, aim: 0, recoil: 0, flashT: 0, hitT: 0, swing: 0, scale: o.scale || 1 };
+}
+
+function makeProcHuman(o) {
   const g = new THREE.Group();
   const mats = [];
   const M = (c, r = 0.85, me = 0) => { const x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me }); mats.push(x); return x; };
@@ -193,8 +259,17 @@ export function flashMuzzle(h) { if (h.weapon) { h.flashT = 0.05; h.weapon.flash
 export function updateHuman(h, dt, speed, aimWant) {
   h.phase += dt * speed * 1.6;
   const amp = Math.min(1, speed / 3.5), s = Math.sin(h.phase), c = Math.cos(h.phase);
+  if (h.glb) {
+    const A = h.glb.act, mv = Math.min(1, speed / 1.2), rn = Math.min(1, Math.max(0, (speed - 3) / 2.5));
+    if (A.idle) A.idle.setEffectiveWeight(1 - mv);
+    if (A.walk) A.walk.setEffectiveWeight(mv * (1 - rn));
+    if (A.run) A.run.setEffectiveWeight(mv * rn);
+    const ts = Math.min(1.6, Math.max(0.7, speed / 2.4)); if (A.walk) A.walk.setEffectiveTimeScale(ts); if (A.run) A.run.setEffectiveTimeScale(Math.max(0.8, speed / 4.5));
+    h.glb.mixer.update(dt);
+  } else {
   h.legs[0].th.rotation.x = -0.62 * s * amp; h.legs[0].sh.rotation.x = amp * (0.12 + 0.95 * Math.max(0, c));
   h.legs[1].th.rotation.x = 0.62 * s * amp; h.legs[1].sh.rotation.x = amp * (0.12 + 0.95 * Math.max(0, -c));
+  }
   h.aim += (aimWant - h.aim) * Math.min(1, dt * 9);
   const w = h.weapon;
   if (w) {
@@ -212,11 +287,19 @@ export function updateHuman(h, dt, speed, aimWant) {
     tgtR.set(px, py, pz);
     const gl = w.gripL, sn = Math.sin(rx), cs = Math.cos(rx);
     tgtL.set(px + gl.x, py + gl.y * cs - gl.z * sn, pz + gl.y * sn + gl.z * cs);
-    solveArm(h.armR, SH_R, tgtR, POLE_R);
     if (w.melee && h.swing <= 0) { tgtL.set(0.25, 1.05 + Math.sin(h.phase) * 0.04 * amp, 0.06 - Math.sin(h.phase) * 0.12 * amp); }
-    solveArm(h.armL, SH_L, tgtL, POLE_L);
+    if (h.glb) {
+      h.g.updateMatrixWorld(true);
+      const sc = h.scale;
+      const pr = tmpP.copy(POLE_R).applyQuaternion(h.g.quaternion), pl = new THREE.Vector3().copy(POLE_L).applyQuaternion(h.g.quaternion);
+      ikArm(h.armR, h.g.localToWorld(tgtR.clone().multiplyScalar(1)), pr);
+      ikArm(h.armL, h.g.localToWorld(tgtL.clone().multiplyScalar(1)), pl);
+    } else {
+      solveArm(h.armR, SH_R, tgtR, POLE_R);
+      solveArm(h.armL, SH_L, tgtL, POLE_L);
+    }
     if (h.flashT > 0) { h.flashT -= dt; if (h.flashT <= 0) w.flash.visible = false; }
   }
   if (h.hitT > 0) { h.hitT -= dt; const on = h.hitT > 0; for (const m of h.mats) { m.emissive.setHex(on ? 0xff2200 : 0x000000); m.emissiveIntensity = on ? 0.7 : 0; } }
-  h.g.position.y = (h.baseY || 0) + Math.abs(Math.sin(h.phase)) * 0.03 * amp + Math.sin(performance.now() / 900 + h.phase) * 0.004;
+  h.g.position.y = (h.baseY || 0) + (h.glb ? 0 : Math.abs(Math.sin(h.phase)) * 0.03 * amp + Math.sin(performance.now() / 900 + h.phase) * 0.004);
 }

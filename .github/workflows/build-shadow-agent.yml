@@ -26,7 +26,23 @@ jobs:
           mkdir -p www/lib/addons/environments
           cp node_modules/three/build/three.module.min.js www/lib/
           cp node_modules/three/examples/jsm/environments/RoomEnvironment.js www/lib/addons/environments/
+          mkdir -p www/lib/addons/loaders www/lib/addons/utils
+          cp node_modules/three/examples/jsm/loaders/GLTFLoader.js www/lib/addons/loaders/
+          cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js node_modules/three/examples/jsm/utils/SkeletonUtils.js www/lib/addons/utils/
           ls -R www/lib
+      - name: Fetch free assets (soldier model from three.js, CC0 textures from Poly Haven)
+        run: |
+          mkdir -p www/assets/tex
+          git clone -q --depth=1 --branch r170 https://github.com/mrdoob/three.js.git /tmp/t3
+          cp /tmp/t3/examples/models/gltf/Soldier.glb www/assets/soldier.glb
+          get() { role=$1; shift; for n in "$@"; do
+              if curl -fsSL -o www/assets/tex/$role.jpg "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/$n/${n}_diff_1k.jpg"; then echo "OK $role <- $n"; return; fi; done; echo "MISS $role"; rm -f www/assets/tex/$role.jpg; }
+          get road asphalt_02 asphalt_01
+          get paver concrete_pavers large_square_pattern_01 cobblestone_floor_01
+          get concrete concrete_wall_008 concrete_wall_003 concrete_floor_worn_001
+          get grass grass_path_2 aerial_grass_rock forest_ground_04
+          get dirt gravel_embedded_concrete dirt_floor rocky_terrain_02 ground_dirt_01
+          ls -la www/assets www/assets/tex
       - name: Smoke test in headless Chrome
         continue-on-error: true
         run: node test/smoke.mjs
