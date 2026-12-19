@@ -400,6 +400,12 @@ function update(dt) {
 const _dir = new THREE.Vector3(), _right = new THREE.Vector3(), _head = new THREE.Vector3(), _want = new THREE.Vector3(), _v = new THREE.Vector3();
 let fov = 65;
 function updateCamera(dt) {
+  const TS = window.__test;
+  if (TS && TS.close) { // زاوية فحص قريبة (للاختبار الآلي فقط)
+    const sy0 = Math.sin(player.yaw), cy0 = Math.cos(player.yaw);
+    camera.position.set(player.x + sy0 * 2.3 - cy0 * 1.1, 1.45, player.z + cy0 * 2.3 + sy0 * 1.1);
+    camera.lookAt(player.x, 1.3, player.z); return;
+  }
   camKick *= Math.max(0, 1 - dt * 10);
   shake = Math.max(0, shake - dt * 2.2);
   const pitch = camPitch + camKick;

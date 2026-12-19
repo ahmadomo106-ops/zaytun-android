@@ -106,12 +106,12 @@ function buildCity() {
   }
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const bx = ORG + i * P, bz = ORG + j * P, cx = bx + B / 2, cz = bz + B / 2;
-    put(new THREE.PlaneGeometry(B + 4, B + 4), walkMat, cx, 0.02, cz, { shadow: false });
+    put(new THREE.PlaneGeometry(B + 4, B + 4), walkMat, cx, 0.02, cz, { shadow: false, rx: -Math.PI / 2 });
     for (const [x, z, w, d] of [[cx, cz - B / 2 - 2, B + 4, 0.35], [cx, cz + B / 2 + 2, B + 4, 0.35], [cx - B / 2 - 2, cz, 0.35, B + 4], [cx + B / 2 + 2, cz, 0.35, B + 4]])
       put(new THREE.BoxGeometry(w, 0.18, d), curbMat, x, 0.09, z, { shadow: false });
     const r = R0();
     if (r < 0.14) {
-      put(new THREE.PlaneGeometry(B - 4, B - 4), std({ map: TX.grassTex(8), roughness: 1 }), cx, 0.05, cz, { shadow: false });
+      put(new THREE.PlaneGeometry(B - 4, B - 4), std({ map: TX.grassTex(8), roughness: 1 }), cx, 0.05, cz, { shadow: false, rx: -Math.PI / 2 });
       for (let k = 0; k < 10; k++) trees.push([cx + rnd(-16, 16), cz + rnd(-16, 16), rnd(0.9, 1.5)]);
       for (let k = 0; k < 3; k++) { const x = cx + rnd(-12, 12), z = cz + rnd(-12, 12); extras.push({ x, y: 0.25, z, sx: 1.8, sy: 0.5, sz: 0.6, color: 0x6b4a2b, ry: R0() * 3 }); addCollider(x - 1, x + 1, z - 1, z + 1, 0.9); }
     } else if (r < 0.5) building(cx, cz, rnd(30, 36), rnd(30, 36), rnd(24, 68), Math.floor(R0() * 8));
@@ -203,7 +203,6 @@ function buildPort() {
   water.rotation.x = -Math.PI / 2; water.position.y = -0.6; levelGroup.add(water);
   const quay = std({ color: 0x7c7f86, roughness: 0.95 });
   for (const [x, z, w, d] of [[0, H + 15, 2 * H + 60, 3], [0, -H - 15, 2 * H + 60, 3], [H + 15, 0, 3, 2 * H + 60], [-H - 15, 0, 3, 2 * H + 60]]) put(new THREE.BoxGeometry(w, 1, d), quay, x, -0.1, z, { shadow: false });
-  groundPlane(2 * H + 30, std({ color: 0x000000, transparent: true, opacity: 0 }), -5);
 
   // خطوط صفراء
   const ln = std({ color: 0xe0c13a, roughness: 0.9 });

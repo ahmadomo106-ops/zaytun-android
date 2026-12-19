@@ -62,7 +62,7 @@ export function concreteTex(rep, base = '#8d9097') {
 export function dirtTex(rep) {
   const [c, g] = cv(512, 512);
   g.fillStyle = '#7d6b52'; g.fillRect(0, 0, 512, 512);
-  speckle(g, 512, 512, 30000, 0.4, 3);
+  speckle(g, 512, 512, 30000, 0.22, 3);
   for (let i = 0; i < 14; i++) {
     const gr = g.createRadialGradient(0, 0, 0, 0, 0, 60 + Math.random() * 60);
     gr.addColorStop(0, `rgba(${60 + Math.random() * 40},${50 + Math.random() * 30},30,0.25)`); gr.addColorStop(1, 'rgba(0,0,0,0)');

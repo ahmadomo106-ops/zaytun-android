@@ -42,6 +42,7 @@ if (await pg.evaluate(() => typeof window.__start === 'function')) {
     await pg.evaluate(() => { window.__test = { fire: true, yaw: 3.14 }; window.__game.switchWeapon(2); });
     await sleep(2500);
     await pg.screenshot({ path: `shots/L${i + 1}-c.png` });
+    if (i === 0 || i === 2) { await pg.evaluate(() => { window.__test = { close: true, fire: false }; window.__game.switchWeapon(0); }); await sleep(1500); await pg.screenshot({ path: `shots/L${i + 1}-close-rifle.png` }); await pg.evaluate(() => window.__game.switchWeapon(1)); await sleep(1200); await pg.screenshot({ path: `shots/L${i + 1}-close-pistol.png` }); await pg.evaluate(() => window.__game.switchWeapon(2)); await sleep(1200); await pg.screenshot({ path: `shots/L${i + 1}-close-shotgun.png` }); }
     report.push(await pg.evaluate(() => ({ fps: Math.round(window.__game.fps), state: window.__game.state, kills: window.__game.kills, hp: Math.round(window.__game.hp), enemies: window.__game.enemies, spawned: window.__game.spawned, colliders: window.__game.colliders(), calls: window.__game.calls(), tris: window.__game.tris() })));
   }
 }

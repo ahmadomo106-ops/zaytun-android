@@ -30,7 +30,7 @@ export const WEAPONS = {
 export function makeWeapon(kind) {
   const g = new THREE.Group();
   let muzzleZ = 0.8, muzzleY = 0.06, gripL = new THREE.Vector3(0, 0, 0.3);
-  let pose = { aim: [0.12, 1.38, 0.15, 0], ready: [0.15, 1.12, 0.2, 0.85] };
+  let pose = { aim: [-0.2, 1.38, 0.15, 0], ready: [-0.26, 1.12, 0.2, 0.85] };
   if (kind === 'rifle') {
     gadd(g, metal, bx(0.05, 0.08, 0.42), 0, 0.06, 0.12);
     gadd(g, metalLight, bx(0.052, 0.02, 0.4), 0, 0.105, 0.12);
@@ -45,8 +45,8 @@ export function makeWeapon(kind) {
     gadd(g, polymer, bx(0.04, 0.115, 0.05), 0, -0.03, -0.01, 0.35);
     gadd(g, metal, bx(0.042, 0.15, 0.07), 0, -0.085, 0.2, -0.25);
     gadd(g, metal, bx(0.042, 0.1, 0.07), 0, -0.19, 0.24, -0.45);
-    muzzleZ = 0.9; muzzleY = 0.06; gripL = new THREE.Vector3(0, 0.0, 0.3);
-    pose = { aim: [0.11, 1.4, 0.16, 0], ready: [0.16, 1.13, 0.2, 0.8] };
+    muzzleZ = 0.9; muzzleY = 0.06; gripL = new THREE.Vector3(0, 0.0, 0.26);
+    pose = { aim: [-0.2, 1.4, 0.16, 0], ready: [-0.26, 1.13, 0.2, 0.8] };
   } else if (kind === 'pistol') {
     gadd(g, metalLight, bx(0.034, 0.042, 0.2), 0, 0.055, 0.075);
     gadd(g, metal, bx(0.03, 0.03, 0.15), 0, 0.02, 0.06);
@@ -54,8 +54,8 @@ export function makeWeapon(kind) {
     gadd(g, metal, bx(0.02, 0.02, 0.05), 0, -0.01, 0.07);
     gadd(g, metal, bx(0.008, 0.012, 0.012), 0, 0.084, 0.17);
     gadd(g, metal, bx(0.02, 0.012, 0.012), 0, 0.084, -0.01);
-    muzzleZ = 0.185; muzzleY = 0.055; gripL = new THREE.Vector3(-0.012, -0.03, 0.03);
-    pose = { aim: [0.1, 1.42, 0.34, 0], ready: [0.16, 1.15, 0.28, 0.9] };
+    muzzleZ = 0.185; muzzleY = 0.055; gripL = new THREE.Vector3(0.012, -0.03, 0.03);
+    pose = { aim: [-0.16, 1.42, 0.34, 0], ready: [-0.24, 1.15, 0.28, 0.9] };
   } else if (kind === 'shotgun') {
     gadd(g, metal, bx(0.05, 0.075, 0.32), 0, 0.06, 0.1);
     gadd(g, metal, cy(0.017, 0.62), 0, 0.07, 0.62, Math.PI / 2);
@@ -66,15 +66,16 @@ export function makeWeapon(kind) {
     gadd(g, polymer, bx(0.045, 0.01, 0.06), 0, -0.01, -0.01);
     gadd(g, polymer, bx(0.038, 0.11, 0.05), 0, -0.03, -0.02, 0.3);
     gadd(g, metal, bx(0.01, 0.02, 0.01), 0, 0.12, 0.92);
-    muzzleZ = 0.96; muzzleY = 0.07; gripL = new THREE.Vector3(0, 0.0, 0.3);
-    pose = { aim: [0.11, 1.4, 0.16, 0], ready: [0.16, 1.13, 0.2, 0.8] };
+    muzzleZ = 0.96; muzzleY = 0.07; gripL = new THREE.Vector3(0, 0.0, 0.26);
+    pose = { aim: [-0.2, 1.4, 0.16, 0], ready: [-0.26, 1.13, 0.2, 0.8] };
   } else { // عتلة
     gadd(g, metal, cy(0.016, 0.8), 0, 0, 0.35, Math.PI / 2);
     gadd(g, metal, cy(0.016, 0.16), 0, 0.0, 0.73, 0.6);
     gadd(g, metalLight, bx(0.03, 0.02, 0.04), 0, 0, 0.78);
     muzzleZ = 0.2; muzzleY = 0; gripL = new THREE.Vector3(0, 0, 0.25);
-    pose = { aim: [0.2, 1.22, 0.3, 0.2], ready: [0.2, 1.1, 0.25, 0.5] };
+    pose = { aim: [-0.2, 1.22, 0.3, 0.2], ready: [-0.2, 1.1, 0.25, 0.5] };
   }
+  const WS = 1.25; gripL.multiplyScalar(WS); g.scale.setScalar(WS);
   const muzzle = new THREE.Object3D(); muzzle.position.set(0, muzzleY, muzzleZ); g.add(muzzle);
   const fl = new THREE.Sprite(flashMat); fl.scale.set(0.55, 0.55, 1); fl.visible = false; muzzle.add(fl);
   return { g, kind, muzzle, flash: fl, gripL, pose, melee: kind === 'bar' };
@@ -104,8 +105,8 @@ function solveArm(arm, shoulder, target, pole) {
 }
 
 // ---------------- الإنسان ----------------
-const SH_R = new THREE.Vector3(0.22, 1.43, 0), SH_L = new THREE.Vector3(-0.22, 1.43, 0);
-const POLE_R = new THREE.Vector3(0.6, -1, -0.5), POLE_L = new THREE.Vector3(-0.6, -1, -0.5);
+const SH_R = new THREE.Vector3(-0.22, 1.43, 0), SH_L = new THREE.Vector3(0.22, 1.43, 0);
+const POLE_R = new THREE.Vector3(-0.6, -1, -0.5), POLE_L = new THREE.Vector3(0.6, -1, -0.5);
 const tgtR = new THREE.Vector3(), tgtL = new THREE.Vector3(), tmpP = new THREE.Vector3();
 
 export function makeHuman(o) {
@@ -157,13 +158,13 @@ export function makeHuman(o) {
   // ذراعان
   const mkArm = (side) => {
     const up = new THREE.Group(); up.position.set(side * 0.22, 1.43, 0); g.add(up);
-    add(geo('ua', () => new THREE.CapsuleGeometry(0.05, 0.2, 4, 8)), mShirt, 0, -0.15, 0, up);
-    const fore = new THREE.Group(); fore.position.set(0, -0.3, 0); up.add(fore);
-    add(geo('fa', () => new THREE.CapsuleGeometry(0.043, 0.19, 4, 8)), mShirt, 0, -0.14, 0, fore);
+    add(geo('ua', () => new THREE.CapsuleGeometry(0.05, 0.21, 4, 8)), mShirt, 0, -0.155, 0, up);
+    const fore = new THREE.Group(); fore.position.set(0, -0.31, 0); up.add(fore);
+    add(geo('fa', () => new THREE.CapsuleGeometry(0.043, 0.2, 4, 8)), mShirt, 0, -0.145, 0, fore);
     add(geo('hand', () => new THREE.SphereGeometry(0.05, 10, 8)), mGlove, 0, -0.3, 0, fore);
-    return { up, fore, L1: 0.3, L2: 0.29 };
+    return { up, fore, L1: 0.31, L2: 0.3 };
   };
-  const armR = mkArm(1), armL = mkArm(-1);
+  const armR = mkArm(-1), armL = mkArm(1);
   // ساقان
   const mkLeg = (side) => {
     const th = new THREE.Group(); th.position.set(side * 0.1, 0.95, 0); g.add(th);
@@ -204,7 +205,7 @@ export function updateHuman(h, dt, speed, aimWant) {
     h.recoil = Math.max(0, h.recoil - dt * 9);
     if (h.swing > 0) { // ضربة قريبة
       h.swing -= dt; const u = 1 - Math.max(0, h.swing) / 0.3;
-      px = 0.12; py = 1.45 - u * 0.5; pz = 0.18 + u * 0.28; rx = -1.9 + u * 3.1;
+      px = -0.12; py = 1.45 - u * 0.5; pz = 0.18 + u * 0.28; rx = -1.9 + u * 3.1;
     }
     h.wg.position.set(px, py, pz); h.wg.rotation.set(rx, 0, 0);
     h.wg.updateMatrix();
@@ -212,7 +213,7 @@ export function updateHuman(h, dt, speed, aimWant) {
     const gl = w.gripL, sn = Math.sin(rx), cs = Math.cos(rx);
     tgtL.set(px + gl.x, py + gl.y * cs - gl.z * sn, pz + gl.y * sn + gl.z * cs);
     solveArm(h.armR, SH_R, tgtR, POLE_R);
-    if (w.melee && h.swing <= 0) { tgtL.set(-0.25, 1.05 + Math.sin(h.phase) * 0.04 * amp, 0.06 - Math.sin(h.phase) * 0.12 * amp); }
+    if (w.melee && h.swing <= 0) { tgtL.set(0.25, 1.05 + Math.sin(h.phase) * 0.04 * amp, 0.06 - Math.sin(h.phase) * 0.12 * amp); }
     solveArm(h.armL, SH_L, tgtL, POLE_L);
     if (h.flashT > 0) { h.flashT -= dt; if (h.flashT <= 0) w.flash.visible = false; }
   }
