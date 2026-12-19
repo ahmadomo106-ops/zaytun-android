@@ -91,7 +91,7 @@ function dashTex() {
 function buildCity() {
   const half = N * P / 2 + 60;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900),
-    new THREE.MeshStandardMaterial({ map: noiseTex('#33363b', 60, 256, 120), roughness: 0.95 }));
+    new THREE.MeshStandardMaterial({ map: noiseTex('#5a5e66', 70, 256, 120), roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   const dt = dashTex();
@@ -359,7 +359,7 @@ const enemies = [], pickups = [];
 let spawned = 0, kills = 0, spawnT = 0;
 
 const player = { x: 0, z: 0, yaw: 0, hp: 100, mag: 30, reserve: 90, reloadT: 0, fireCd: 0, aimT: 0, meleeCd: 0, meleeT: 0, speed: 0 };
-const pHuman = makeHuman({ shirt: 0x1d2430, pants: 0x20242b, skin: 0xd2a782, hair: 0x2a1c12, vest: 0x2c3340 });
+const pHuman = makeHuman({ shirt: 0x3f6b9a, pants: 0x2d3544, skin: 0xd2a782, hair: 0x2a1c12, vest: 0x2a2f38 });
 scene.add(pHuman.g);
 
 let camYaw = 0, camPitch = 0.18, lookDX = 0, lookDY = 0;
